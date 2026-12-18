@@ -81,7 +81,9 @@ Todo está explicado en **[DEPLOY.md](DEPLOY.md)**.
 - **Lector**: A−/A+ entre 16 y 40 (19 por defecto), título/artista/etiquetas,
   resaltado de los términos buscados.
 - **Modo evento**: fondo negro puro y letra blanca en ambos temas; entra con la
-  barra del lector; **el auto-scroll arranca solo al entrar** (10–120 px/s, paso
+  barra del lector; **el auto-scroll arranca solo al entrar, siempre desde la
+  primera línea** (aunque el escenario conserve el offset de la visita anterior;
+  10–120 px/s, paso
   de 5, 30 por defecto, guardado en preferencias), frena en la última línea, se
   pausa mientras apoyás el dedo y retoma al soltar, y un toque muestra u oculta
   el panel flotante (A−/A+, play/pausa, velocidad, Salir). Mantiene la pantalla

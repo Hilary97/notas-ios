@@ -83,6 +83,17 @@ public struct AutoScrollEngine: Sendable {
         running = true
     }
 
+    /// Entering event mode always starts the reading from the very top of the
+    /// lyric, even when the pane still sits at an old offset from a previous
+    /// visit, so the first lines are readable before the scroll moves. Returns
+    /// the offset to write into the scroll view (0), the same way `resume`
+    /// returns a restart offset.
+    @discardableResult
+    public mutating func startFromTop(maxScroll newMaxScroll: Double) -> Int {
+        start(maxScroll: newMaxScroll, at: 0)
+        return 0
+    }
+
     /// The play button while running: pause in place, keeping the position.
     public mutating func pause() {
         running = false

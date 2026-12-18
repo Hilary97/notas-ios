@@ -51,6 +51,21 @@ final class AutoScrollTests: XCTestCase {
         XCTAssertEqual(engine.position, 30, accuracy: 0.000001)
     }
 
+    func testEnteringEventModeStartsFromTheTopEvenWhenThePaneStillSitsLower() {
+        // The stage was opened before and the pane kept its old offset: the
+        // reading must still begin at the very top so the first lines are read.
+        var engine = AutoScrollEngine(maxScroll: maxScroll)
+        engine.start(maxScroll: maxScroll, at: 320)
+        XCTAssertEqual(engine.position, 320, accuracy: 0.000001)
+
+        XCTAssertEqual(engine.startFromTop(maxScroll: maxScroll), 0)
+        XCTAssertEqual(engine.position, 0, accuracy: 0.000001)
+        XCTAssertTrue(engine.running)
+        XCTAssertFalse(engine.touchPaused)
+        XCTAssertNil(engine.frame(now: 0))
+        XCTAssertEqual(engine.frame(now: 100), 3)
+    }
+
     func testFrameAlwaysWritesTheWholePixelValue() {
         var engine = AutoScrollEngine(maxScroll: maxScroll)
         engine.start(maxScroll: maxScroll, at: 0)

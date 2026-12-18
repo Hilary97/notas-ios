@@ -23,6 +23,26 @@ final class StageController {
     }
 }
 
+/// The stage scroll view. Event mode ignores the safe area so the black sheet
+/// reaches the screen edges, but the lyric starts below the status bar and the
+/// notch: the top margin follows the real safe-area inset instead of a fixed
+/// constant, so the first lines are never covered on any device.
+final class StageScroll: UIScrollView {
+    /// Breathing room between the safe-area edge and the first lyric line.
+    static let topBreathing: CGFloat = 28
+
+    var topMargin: NSLayoutConstraint?
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let topMargin else { return }
+        let wanted = max(Self.topBreathing, safeAreaInsets.top + Self.topBreathing)
+        if topMargin.constant != wanted {
+            topMargin.constant = wanted
+        }
+    }
+}
+
 struct StageScrollView: UIViewRepresentable {
     let text: String
     let fontSize: CGFloat
@@ -31,7 +51,7 @@ struct StageScrollView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(controller: controller) }
 
     func makeUIView(context: Context) -> UIScrollView {
-        let scroll = UIScrollView()
+        let scroll = StageScroll()
         scroll.backgroundColor = .black
         scroll.indicatorStyle = .white
         scroll.alwaysBounceVertical = true
@@ -44,10 +64,15 @@ struct StageScrollView: UIViewRepresentable {
         label.translatesAutoresizingMaskIntoConstraints = false
 
         scroll.addSubview(label)
+        let topMargin = label.topAnchor.constraint(
+            equalTo: scroll.contentLayoutGuide.topAnchor,
+            constant: StageScroll.topBreathing
+        )
+        scroll.topMargin = topMargin
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 18),
             label.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -18),
-            label.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 28),
+            topMargin,
             label.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -36),
             label.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -36),
         ])
@@ -159,6 +184,10 @@ struct EventModeView: View {
     @State private var ticker = FrameTicker()
     @State private var chromeVisible = false
     @State private var scrolling = false
+    /// Entering the stage must land on the first line, so the top reset waits
+    /// for a measurable layout instead of being lost before the label is laid
+    /// out.
+    @State private var pendingStartFromTop = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -258,13 +287,15 @@ struct EventModeView: View {
             }
             scrolling = stage.engine.isScrolling
         }
-        // Entering event mode starts the reading on its own.
+        // Entering event mode starts the reading on its own, from the very top
+        // of the lyric: the pane may still sit where the last visit left it.
+        pendingStartFromTop = true
         resync(running: true)
 
         ticker.start { now in
             let max = Double(controller.maxScroll)
             if abs(max - stage.engine.maxScroll) > 0.5 {
-                resync(running: stage.engine.running)
+                resync(running: stage.engine.running || pendingStartFromTop)
             }
             if let write = stage.engine.frame(now: now) {
                 controller.setOffset(CGFloat(write))
@@ -282,10 +313,26 @@ struct EventModeView: View {
 
     private func resync(running: Bool) {
         let max = Double(controller.maxScroll)
-        let offset = Double(controller.offset)
-        stage.engine = AutoScrollEngine(speed: stage.engine.speed, maxScroll: max, position: offset)
+        if pendingStartFromTop {
+            // The top reset waits for a measurable layout: before the lyric has
+            // height the pane cannot be positioned and the run would stop on
+            // its first frame.
+            guard max > 0 else {
+                controller.setOffset(0)
+                stage.engine = AutoScrollEngine(speed: stage.engine.speed, maxScroll: max, position: 0)
+                if running { stage.engine.start(maxScroll: max, at: 0) }
+                scrolling = stage.engine.isScrolling
+                return
+            }
+            pendingStartFromTop = false
+            stage.engine = AutoScrollEngine(speed: stage.engine.speed, maxScroll: max)
+            controller.setOffset(CGFloat(stage.engine.startFromTop(maxScroll: max)))
+            scrolling = stage.engine.isScrolling
+            return
+        }
+        stage.engine = AutoScrollEngine(speed: stage.engine.speed, maxScroll: max, position: Double(controller.offset))
         if running {
-            stage.engine.start(maxScroll: max, at: offset)
+            stage.engine.start(maxScroll: max, at: stage.engine.position)
         }
         scrolling = stage.engine.isScrolling
     }
