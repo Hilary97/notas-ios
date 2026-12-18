@@ -21,6 +21,8 @@ Notas/                 capa SwiftUI
   EditorView.swift     editor con borrador local y panel «Editar datos»
   ImportView.swift     importar HTML/JSON/Znote pegando o eligiendo archivos/carpeta
   Components.swift     resaltado de coincidencias, steppers, toast
+  Assets.xcassets/AppIcon.appiconset/  ícono de la app (1024x1024)
+tools/make-icon.mjs    regenera el ícono con el mismo dibujo que la web
 NotasKit/              paquete SwiftPM con la lógica portable (NotasCore)
   Sources/NotasCore/
     Song.swift         Song, SongDraft, emptySong, newId
