@@ -176,7 +176,7 @@ struct SongListView: View {
     @ViewBuilder
     private func songRows(_ palette: Palette) -> some View {
         ScrollView {
-            LazyVStack(spacing: 0) {
+            LazyVStack(spacing: 10) {
                 if model.results.isEmpty && model.songs.isEmpty {
                     VStack(spacing: 8) {
                         Text("Todavía no hay letras").font(.system(size: 18, weight: .semibold))
@@ -193,9 +193,10 @@ struct SongListView: View {
                 }
                 ForEach(model.results, id: \.song.id) { hit in
                     row(hit, palette)
-                    Divider().overlay(palette.line)
                 }
             }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -243,7 +244,15 @@ struct SongListView: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Each lyric reads as its own card: wider box and a visible border
+            // keep one song from running into the next one.
+            .background(palette.bgElev, in: RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous)
+                    .stroke(marked ? palette.accent : palette.line, lineWidth: marked ? 1.5 : 1)
+            )
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
