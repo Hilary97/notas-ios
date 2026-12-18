@@ -2,9 +2,12 @@ import SwiftUI
 
 @main
 struct NotasApp: App {
+    @State private var model = AppModel()
+
     var body: some Scene {
         WindowGroup {
-            Text("Notas")
+            RootView()
+                .environment(model)
         }
     }
 }
