@@ -25,12 +25,12 @@ S5. Verificación: `swift test` en `NotasKit` cubre la lógica portada; `xcodege
 | T2 | S3 | delegado | `Search` (índice invertido, ranking, prefijos, siglas, frases) + `Highlight` + tests | hecho |
 | T3 | S3 | delegado | `Duplicates` (mismo título, letra idéntica, Jaccard) + tests | hecho |
 | T4 | S3 | delegado | Importadores base: `Html` (parser tolerante + `htmlToLyrics`), `Tar`, `Znote` + tests | `aec6c8f` |
-| T9 | S3 | delegado | `ImportHtml` (estrategias de canción) + `ImportFiles` (clasificación, cuadernos, fallos) + tests | hecho |
-| T10 | S3 | delegado | `Notas/ImportView.swift` + compilación de la app para iOS Simulator y arreglo de errores de la capa SwiftUI | — |
+| T9 | S3 | delegado | `ImportHtml` (estrategias de canción) + `ImportFiles` (clasificación, cuadernos, fallos) + tests | `c7f01c7` |
+| T10 | S3 | delegado | `Notas/ImportView.swift` + compilación de la app para iOS Simulator y arreglo de errores de la capa SwiftUI | hecho (incluido en el commit de la app) |
 | T5 | S3, S4 | delegado | `Backup` (export/parse/merge) + `EditorDraft` + tests | hecho |
 | T6 | S3 | delegado | Motor `AutoScroll` (acumulador flotante, tope de frame 100 ms, freno final, reinicio) + tests | hecho |
-| T7 | S3 | inline | Capa SwiftUI: tokens de tema, lista, búsqueda, menú, selección/dock, lector, modo evento (auto-scroll + pantalla despierta), editor, diálogo de importar/exportar | — |
-| T8 | S2, S5 | inline | `xcodegen generate`, README del proyecto, verificación final | — |
+| T7 | S3 | inline | Capa SwiftUI: tokens de tema, lista, búsqueda, menú, selección/dock, lector, modo evento (auto-scroll + pantalla despierta), editor, diálogo de importar/exportar | hecho |
+| T8 | S2, S5 | inline | `xcodegen generate`, README del proyecto, verificación final | hecho |
 
 Boundary de entrega: commits en el proyecto nuevo (`Developer/notas-ios`, repo propio) si el dueño lo pide; push/PR quedan a su decisión.
 
@@ -46,3 +46,7 @@ L7. T4 (primer intento, un solo escritor con 5 módulos) falló sin reporte fina
 L8. T7 en curso (inline): `Notas/Theme.swift` (tokens de styles.css), `AppModel.swift`, `Components.swift`, `SongListView.swift`, `ReaderView.swift`, `EventModeView.swift` (UIScrollView + CADisplayLink + `isIdleTimerDisabled`), `EditorView.swift`, `RootView.swift`, `NotasApp.swift`. `xcodegen generate` produce `Notas.xcodeproj` y resuelve el paquete local NotasKit. Falta `ImportView` (espera la API de T9).
 L9. Evidencia T4 (`aec6c8f`): `Html.swift` (tokenizer tolerante, selectores, `htmlToLyrics`), `Tar.swift`, `Znote.swift` + 35 tests nuevos; suite 145 verde (`swift test`).
 L10. Evidencia T9: `ImportHtml.swift` (4 estrategias en orden, dedupe por título|artista|primeros 200 normalizados, `ParsedHtml`) e `ImportFiles.swift` (`ImportFile`, `FileImport`, `BatchImport`, `readImportFile`, `readImportFiles`; etiqueta de cuaderno por carpeta, fallos exactos en español). 18 tests nuevos; suite 163 verde. Desvío deliberado: el filtro `closest(selector) === node` del JS es un no-op, así que Swift descarta contenedores anidados (mismo comportamiento en todas las páginas no anidadas y en todos los tests web).
+L11. Evidencia T10: `Notas/ImportView.swift` (diálogo de importar: pegar HTML/JSON, elegir archivos y carpeta con rutas relativas para la etiqueta de cuaderno, vista previa con casillas, duplicados desmarcados y explicados, «Etiqueta de cuaderno», resumen `Detectado: …`, `Importar N`, textos de error exactos); `Theme.swift` recibió `import NotasCore` (usaba `Theme` de NotasCore). `xcodegen generate` + `xcodebuild -destination 'generic/platform=iOS Simulator'` → ** BUILD SUCCEEDED **; `swift test` → 163 tests verdes. Se quitó `*.xcodeproj` de `.gitignore` para versionar el proyecto generado.
+L12. Límite del entorno: `xcrun simctl list runtimes` está vacío (no hay runtime de simulador instalado), así que no se puede instalar y lanzar la app en un simulador en esta máquina; la verificación ejecutable es la compilación y la suite de NotasKit. Queda pendiente para el dueño abrir `Notas.xcodeproj` en Xcode con un simulador o dispositivo.
+
+L13. Cierre: verificación independiente del padre con `xcodebuild -destination 'generic/platform=iOS Simulator'` → ** BUILD SUCCEEDED ** y `swift test` en NotasKit → 163 tests, 0 fallos. Capa SwiftUI commiteada en `2235841`.
