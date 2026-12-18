@@ -61,6 +61,12 @@ cd NotasKit
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 ```
 
+## Deploy al iPhone
+
+La app firma con un *Personal Team* y su perfil vence a los 7 días: hay un script que lo
+renueva, recompila, instala y relanza solo (`tools/refresh-signing.sh`, LaunchAgent diario).
+Todo está explicado en **[DEPLOY.md](DEPLOY.md)**.
+
 ## Qué hace (paridad con la web)
 
 - **Biblioteca local**: las letras viven en `Application Support/notas/songs.json`

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.hilary.notas.refresh</string>
+
+	<!-- Install with:
+	     cp tools/com.hilary.notas.refresh.plist ~/Library/LaunchAgents/
+	     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.hilary.notas.refresh.plist
+	     launchctl enable gui/$(id -u)/com.hilary.notas.refresh -->
+
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/hilarionavajimenez/Developer/notas-ios/tools/refresh-signing.sh</string>
+	</array>
+
+	<!-- Daily. The script decides whether a refresh is due, so running often is
+	     cheap and lets it catch up after the Mac has been off for days. -->
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>10</integer>
+		<key>Minute</key>
+		<integer>0</integer>
+	</dict>
+
+	<key>RunAtLoad</key>
+	<true/>
+
+	<key>StandardOutPath</key>
+	<string>/Users/hilarionavajimenez/Developer/notas-ios/.build-device/logs/launchd.out.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/hilarionavajimenez/Developer/notas-ios/.build-device/logs/launchd.err.log</string>
+</dict>
+</plist>
