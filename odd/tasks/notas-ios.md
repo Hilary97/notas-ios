@@ -22,12 +22,12 @@ S5. Verificación: `swift test` en `NotasKit` cubre la lógica portada; `xcodege
 | ID | Spec | Ruta | Qué entrega | Commit |
 | --- | --- | --- | --- | --- |
 | T1 | S2, S4 | inline | Esqueleto: `project.yml`, `NotasKit/Package.swift`, `Song`, `Prefs`, `Normalize`, `Store` JSON local + tests | hecho |
-| T2 | S3 | delegado | `Search` (índice invertido, ranking, prefijos, siglas, frases) + `Highlight` + tests | — |
-| T9 | S3 | delegado | `Html` (tokenizer tolerante) base para importadores | — |
-| T3 | S3 | delegado | `Duplicates` (mismo título, letra idéntica, Jaccard) + tests | — |
-| T4 | S3 | delegado | Importadores: `Tar`, `Znote`, `ImportHtml`, `ImportFiles` + tests | — |
-| T5 | S3, S4 | delegado | `Backup` (export/parse/merge) + `EditorDraft` + tests | — |
-| T6 | S3 | delegado | Motor `AutoScroll` (acumulador flotante, tope de frame 100 ms, freno final, reinicio) + tests | — |
+| T2 | S3 | delegado | `Search` (índice invertido, ranking, prefijos, siglas, frases) + `Highlight` + tests | hecho |
+| T3 | S3 | delegado | `Duplicates` (mismo título, letra idéntica, Jaccard) + tests | hecho |
+| T4 | S3 | delegado | Importadores base: `Html` (parser tolerante + `htmlToLyrics`), `Tar`, `Znote` + tests | — |
+| T9 | S3 | delegado | `ImportHtml` (estrategias de canción) + `ImportFiles` (clasificación, cuadernos, fallos) + tests | — |
+| T5 | S3, S4 | delegado | `Backup` (export/parse/merge) + `EditorDraft` + tests | hecho |
+| T6 | S3 | delegado | Motor `AutoScroll` (acumulador flotante, tope de frame 100 ms, freno final, reinicio) + tests | hecho |
 | T7 | S3 | inline | Capa SwiftUI: tokens de tema, lista, búsqueda, menú, selección/dock, lector, modo evento (auto-scroll + pantalla despierta), editor, diálogo de importar/exportar | — |
 | T8 | S2, S5 | inline | `xcodegen generate`, README del proyecto, verificación final | — |
 
@@ -40,3 +40,6 @@ L2. Decisiones del dueño: stack «SwiftUI iOS (XcodeGen)» y alcance «Paridad 
 L3. Entorno: `xcodebuild` falla («requires Xcode, but active developer directory is a CommandLineTools instance»); `xcodegen` y `swift 6.4.2` disponibles. La verificación ejecutable será `swift test` sobre `NotasKit`; la capa SwiftUI se valida con `xcodegen generate` y revisión estructural.
 L4. Entorno corregido: Xcode 27.3 está en /Applications/Xcode.app; con `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` corren `swift test`, `xcodebuild` y simuladores (el `xcode-select` global sigue apuntando a CommandLineTools, así que todos los comandos llevan el env var). Inventario del comportamiento web obtenido con `gentle-ai-explore` (task mxs9wpy6-1-622o).
 L5. Evidencia T1: creado `/Users/hilarionavajimenez/Developer/notas-ios` con `project.yml` (XcodeGen, bundle `dev.hilary.notas`, iOS 17, paquete local NotasKit), `NotasKit/Package.swift` (swift 6, iOS 17/macOS 14), `Sources/NotasCore/{Song,Prefs,Normalize,SongStore}.swift` y `Notas/NotasApp.swift` mínimo. `DEVELOPER_DIR=… swift test` → 21 tests verdes (Song 3, Prefs 6, Normalize 5, SongStore 7); un fallo inicial de test propio corregido (`lastSongId` nil se omite del JSON en vez de escribirse null). El store nativo es un JSON `songs.json` con escritura atómica y el mismo contrato (list/get/put/del/bulkMerge/bulkDelete/count/clear) y misma forma JSON que el backup web.
+L6. Evidencia T2 (`Search.swift`, `Highlight.swift`): 41 tests nuevos (33 de búsqueda, 8 de resaltado) portando las reglas de `search.ts`/`highlight.ts`; dos expectativas propias del test corregidas durante el RED. Evidencia T3 (`Duplicates.swift`): 11 tests con las tres reglas, umbrales 40/20/0.75/0.40 y mejor candidato. Evidencia T5 (`Backup.swift`, `EditorDraft.swift`): 20 tests (10+10). Evidencia T6 (`AutoScroll.swift`): 17 tests, incluido el store con truncado a enteros y el hueco de 30 s. Suite completa en `NotasKit`: 110 tests verdes. Commit `845b71f` del repo nuevo.
+L7. T4 (primer intento, un solo escritor con 5 módulos) falló sin reporte final y no dejó archivos; relanzado partido en T4 (Html+Tar+Znote) y T9 (ImportHtml+ImportFiles).
+L8. T7 en curso (inline): `Notas/Theme.swift` (tokens de styles.css), `AppModel.swift`, `Components.swift`, `SongListView.swift`, `ReaderView.swift`, `EventModeView.swift` (UIScrollView + CADisplayLink + `isIdleTimerDisabled`), `EditorView.swift`, `RootView.swift`, `NotasApp.swift`. `xcodegen generate` produce `Notas.xcodeproj` y resuelve el paquete local NotasKit. Falta `ImportView` (espera la API de T9).
