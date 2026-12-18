@@ -34,7 +34,7 @@ S6. «Vamos a hacer un scritp como el que hiciste en app-cambio, para que se hag
 | T6 | S3 | delegado | Motor `AutoScroll` (acumulador flotante, tope de frame 100 ms, freno final, reinicio) + tests | hecho |
 | T7 | S3 | inline | Capa SwiftUI: tokens de tema, lista, búsqueda, menú, selección/dock, lector, modo evento (auto-scroll + pantalla despierta), editor, diálogo de importar/exportar | hecho |
 | T8 | S2, S5 | inline | `xcodegen generate`, README del proyecto, verificación final | hecho |
-| T11 | S6 | delegado | Deploy automático al iPhone: `tools/refresh-signing.sh`, LaunchAgent y `DEPLOY.md` portados de `app-cambio-iphone` | — |
+| T11 | S6 | delegado | Deploy automático al iPhone: `tools/refresh-signing.sh`, LaunchAgent y `DEPLOY.md` portados de `app-cambio-iphone` | `3ba96aa` |
 
 Boundary de entrega: commits en el proyecto nuevo (`Developer/notas-ios`, repo propio) si el dueño lo pide; push/PR quedan a su decisión.
 
@@ -54,3 +54,4 @@ L11. Evidencia T10: `Notas/ImportView.swift` (diálogo de importar: pegar HTML/J
 L12. Límite del entorno: `xcrun simctl list runtimes` está vacío (no hay runtime de simulador instalado), así que no se puede instalar y lanzar la app en un simulador en esta máquina; la verificación ejecutable es la compilación y la suite de NotasKit. Queda pendiente para el dueño abrir `Notas.xcodeproj` en Xcode con un simulador o dispositivo.
 
 L13. Cierre: verificación independiente del padre con `xcodebuild -destination 'generic/platform=iOS Simulator'` → ** BUILD SUCCEEDED ** y `swift test` en NotasKit → 163 tests, 0 fallos. Capa SwiftUI commiteada en `2235841`.
+L14. Evidencia T11 (`3ba96aa`): `tools/refresh-signing.sh` (755, 20,8 KB) porta el flujo de app-cambio: chequeo de vencimiento con margen de 2 días y `--force`, aparta el perfil cacheado a `.build-device/profiles-backup/`, compila con `-allowProvisioningUpdates` (Release, `-destination "id=$UDID"`, proyecto XcodeGen), repone el perfil y reintenta si no hay uno nuevo, instala con reintentos por `devicectl`, registra estado solo tras instalar, relanza y avisa por ntfy/iMessage (config `~/Library/Application Support/Notas/notify.conf`). Exporta `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` (override `NOTAS_DEVELOPER_DIR`) porque `xcode-select` apunta a CLT. Sin target de watch: se quitaron esas ramas. `tools/com.hilary.notas.refresh.plist` (label `com.hilary.notas.refresh`, diario 10:00 + RunAtLoad) y `tools/tests/refresh-signing.test.sh` (127 asserts) verdes; `bash -n` y `plutil -lint` OK; shellcheck no está instalado en la máquina. No se corrió el deploy real contra el iPhone (no pedido) ni se instaló el LaunchAgent.
