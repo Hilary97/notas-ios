@@ -17,6 +17,9 @@ S4. Datos y respaldo: la biblioteca vive en el dispositivo, las preferencias se 
 
 S5. Verificación: `swift test` en `NotasKit` cubre la lógica portada; `xcodegen generate` debe producir el `.xcodeproj`; la compilación de la capa SwiftUI con Xcode queda pendiente si la máquina no tiene Xcode.
 
+S6. «Vamos a hacer un scritp como el que hiciste en app-cambio, para que se haga el deploy automatico»
+    — Deploy al iPhone físico con renovación del perfil de 7 días (Personal Team `26FK2RH8F9`), instalación y relanzado automáticos, más LaunchAgent diario, con la misma forma que `app-cambio-iphone/tools/refresh-signing.sh`.
+
 ## Tasks
 
 | ID | Spec | Ruta | Qué entrega | Commit |
@@ -31,6 +34,7 @@ S5. Verificación: `swift test` en `NotasKit` cubre la lógica portada; `xcodege
 | T6 | S3 | delegado | Motor `AutoScroll` (acumulador flotante, tope de frame 100 ms, freno final, reinicio) + tests | hecho |
 | T7 | S3 | inline | Capa SwiftUI: tokens de tema, lista, búsqueda, menú, selección/dock, lector, modo evento (auto-scroll + pantalla despierta), editor, diálogo de importar/exportar | hecho |
 | T8 | S2, S5 | inline | `xcodegen generate`, README del proyecto, verificación final | hecho |
+| T11 | S6 | delegado | Deploy automático al iPhone: `tools/refresh-signing.sh`, LaunchAgent y `DEPLOY.md` portados de `app-cambio-iphone` | — |
 
 Boundary de entrega: commits en el proyecto nuevo (`Developer/notas-ios`, repo propio) si el dueño lo pide; push/PR quedan a su decisión.
 
