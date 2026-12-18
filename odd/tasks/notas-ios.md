@@ -24,8 +24,9 @@ S5. Verificación: `swift test` en `NotasKit` cubre la lógica portada; `xcodege
 | T1 | S2, S4 | inline | Esqueleto: `project.yml`, `NotasKit/Package.swift`, `Song`, `Prefs`, `Normalize`, `Store` JSON local + tests | hecho |
 | T2 | S3 | delegado | `Search` (índice invertido, ranking, prefijos, siglas, frases) + `Highlight` + tests | hecho |
 | T3 | S3 | delegado | `Duplicates` (mismo título, letra idéntica, Jaccard) + tests | hecho |
-| T4 | S3 | delegado | Importadores base: `Html` (parser tolerante + `htmlToLyrics`), `Tar`, `Znote` + tests | — |
-| T9 | S3 | delegado | `ImportHtml` (estrategias de canción) + `ImportFiles` (clasificación, cuadernos, fallos) + tests | — |
+| T4 | S3 | delegado | Importadores base: `Html` (parser tolerante + `htmlToLyrics`), `Tar`, `Znote` + tests | `aec6c8f` |
+| T9 | S3 | delegado | `ImportHtml` (estrategias de canción) + `ImportFiles` (clasificación, cuadernos, fallos) + tests | hecho |
+| T10 | S3 | delegado | `Notas/ImportView.swift` + compilación de la app para iOS Simulator y arreglo de errores de la capa SwiftUI | — |
 | T5 | S3, S4 | delegado | `Backup` (export/parse/merge) + `EditorDraft` + tests | hecho |
 | T6 | S3 | delegado | Motor `AutoScroll` (acumulador flotante, tope de frame 100 ms, freno final, reinicio) + tests | hecho |
 | T7 | S3 | inline | Capa SwiftUI: tokens de tema, lista, búsqueda, menú, selección/dock, lector, modo evento (auto-scroll + pantalla despierta), editor, diálogo de importar/exportar | — |
@@ -43,3 +44,5 @@ L5. Evidencia T1: creado `/Users/hilarionavajimenez/Developer/notas-ios` con `pr
 L6. Evidencia T2 (`Search.swift`, `Highlight.swift`): 41 tests nuevos (33 de búsqueda, 8 de resaltado) portando las reglas de `search.ts`/`highlight.ts`; dos expectativas propias del test corregidas durante el RED. Evidencia T3 (`Duplicates.swift`): 11 tests con las tres reglas, umbrales 40/20/0.75/0.40 y mejor candidato. Evidencia T5 (`Backup.swift`, `EditorDraft.swift`): 20 tests (10+10). Evidencia T6 (`AutoScroll.swift`): 17 tests, incluido el store con truncado a enteros y el hueco de 30 s. Suite completa en `NotasKit`: 110 tests verdes. Commit `845b71f` del repo nuevo.
 L7. T4 (primer intento, un solo escritor con 5 módulos) falló sin reporte final y no dejó archivos; relanzado partido en T4 (Html+Tar+Znote) y T9 (ImportHtml+ImportFiles).
 L8. T7 en curso (inline): `Notas/Theme.swift` (tokens de styles.css), `AppModel.swift`, `Components.swift`, `SongListView.swift`, `ReaderView.swift`, `EventModeView.swift` (UIScrollView + CADisplayLink + `isIdleTimerDisabled`), `EditorView.swift`, `RootView.swift`, `NotasApp.swift`. `xcodegen generate` produce `Notas.xcodeproj` y resuelve el paquete local NotasKit. Falta `ImportView` (espera la API de T9).
+L9. Evidencia T4 (`aec6c8f`): `Html.swift` (tokenizer tolerante, selectores, `htmlToLyrics`), `Tar.swift`, `Znote.swift` + 35 tests nuevos; suite 145 verde (`swift test`).
+L10. Evidencia T9: `ImportHtml.swift` (4 estrategias en orden, dedupe por título|artista|primeros 200 normalizados, `ParsedHtml`) e `ImportFiles.swift` (`ImportFile`, `FileImport`, `BatchImport`, `readImportFile`, `readImportFiles`; etiqueta de cuaderno por carpeta, fallos exactos en español). 18 tests nuevos; suite 163 verde. Desvío deliberado: el filtro `closest(selector) === node` del JS es un no-op, así que Swift descarta contenedores anidados (mismo comportamiento en todas las páginas no anidadas y en todos los tests web).
