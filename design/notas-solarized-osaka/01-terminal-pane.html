@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Notas — dirección 01, ficha de terminal</title>
+<style>
+  :root {
+    --bg: #00141A;          /* solarized-osaka base04 */
+    --card: #002D38;        /* base03 (bg_highlight) */
+    --line: #073541;        /* base02 */
+    --text: #ADB8B8;        /* base1 */
+    --text-mid: #9FABAD;    /* base0 */
+    --text-dim: #829394;    /* fg a 55% de luz */
+    --accent: #2AA298;      /* cyan */
+    --accent-ink: #00141A;
+    --accent-hi: #2BEEDE;   /* cyan300 */
+    --mark-bg: rgba(255, 191, 0, .18);
+    --mark: #FFBF00;        /* yellow300 */
+    /* Biblioteca de colores por canción (solarized-osaka). Cada canción
+       recibe uno al azar al crearse y lo conserva: es el borde de su caja. */
+    --osa-cyan: #2AA298;
+    --osa-cyan-hi: #2BEEDE;
+    --osa-blue: #278BD3;
+    --osa-blue-hi: #47ADF5;
+    --osa-violet: #6D72C5;
+    --osa-violet-hi: #9CA0ED;
+    --osa-magenta: #D33682;
+    --osa-magenta-hi: #F962AB;
+    --osa-yellow: #FFBF00;
+    --osa-yellow-hi: #FFD54D;
+    --osa-green: #859900;
+    --osa-green-hi: #B7FA00;
+    --osa-orange: #CA4C16;
+    --osa-orange-hi: #FC723B;
+    --osa-red: #DC312E;
+    --osa-red-hi: #F65351;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #001014; }
+  body {
+    font-family: var(--sans);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+  }
+  .screen {
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  /* iOS status bar */
+  .status {
+    height: 44px;
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .status svg { display: block; }
+  /* Header */
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 12px 0 16px;
+  }
+  .top h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--text);
+  }
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--text-mid);
+    font-size: 22px;
+    line-height: 1;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--card); color: var(--text); }
+  .meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 0 16px 10px;
+  }
+  /* List */
+  .list {
+    flex: 1 1 auto;
+    min-height: 0;
+    list-style: none;
+    padding: 2px 12px 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: none;
+  }
+  .list::-webkit-scrollbar { display: none; }
+  .card {
+    position: relative;
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: var(--sans);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 13px 14px 13px 18px;
+    color: var(--text);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--song, var(--accent));
+  }
+  .card:hover { border-color: var(--text-dim); }
+  .card:focus-visible,
+  .icon-btn:focus-visible,
+  .search:focus-visible,
+  .clear:focus-visible,
+  .fab:focus-visible {
+    outline: 2px solid var(--accent-hi);
+    outline-offset: 2px;
+  }
+  .title {
+    display: block;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -.005em;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .artist {
+    display: block;
+    font-size: 14px;
+    color: var(--text-mid);
+    margin-bottom: 6px;
+  }
+  .snippet {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--text-dim);
+    margin-bottom: 9px;
+  }
+  mark {
+    background: var(--mark-bg);
+    color: var(--mark);
+    font-weight: 600;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  .tags {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .tag::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--song, currentColor);
+  }
+  /* Dock */
+  .dock {
+    flex: 0 0 auto;
+    position: relative;
+    padding: 8px 12px 20px;
+    background: var(--bg);
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 50px;
+    padding: 0 8px 0 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin-right: 66px;
+    width: calc(100% - 66px);
+  }
+  .search:hover { border-color: var(--text-dim); }
+  .search svg { flex: 0 0 auto; color: var(--text-dim); }
+  .search-text {
+    flex: 1 1 auto;
+    font-size: 16px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .clear {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-mid);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .clear:hover { color: var(--text); background: var(--line); }
+  .fab {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .5);
+    cursor: pointer;
+  }
+  .fab:hover { background: var(--accent-hi); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="screen" aria-label="Notas, dirección 01: ficha de terminal con tema solarized-osaka oscuro">
+  <div class="status" aria-hidden="true">
+    <span>9:41</span>
+    <span style="display:flex; align-items:center; gap:5px;">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 3.5a9.5 9.5 0 0 1 13 0"/><path d="M3.5 6.2a6 6 0 0 1 8 0"/><circle cx="7.5" cy="9.3" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x=".8" y=".8" width="20.4" height="10.4" rx="3"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="currentColor" stroke="none"/><path d="M22.8 4.2v3.6" stroke-linecap="round"/></svg>
+    </span>
+  </div>
+
+  <header class="top">
+    <h1>Letras</h1>
+    <button class="icon-btn" aria-label="Más opciones">⋯</button>
+  </header>
+  <p class="meta" aria-hidden="true">5 de 12 · solarized-osaka</p>
+
+  <ul class="list">
+    <li>
+      <button class="card" style="--song: var(--osa-cyan);">
+        <span class="title">Noche de viernes</span>
+        <span class="artist">Marta y los Relámpagos</span>
+        <span class="snippet">…la <mark>noche</mark> se queda en la ventana y el barrio no se va a dormir…</span>
+        <span class="tags"><span class="tag">rock</span><span class="tag">clásicos</span></span>
+      </button>
+    </li>
+    <li>
+      <button class="card" style="--song: var(--osa-magenta-hi);">
+        <span class="title">Corazón de neón</span>
+        <span class="artist">Los Fantasmas del Sur</span>
+        <span class="snippet">…bailando en la <mark>noche</mark> de neón, con la lluvia en el cristal…</span>
+        <span class="tags"><span class="tag">cumbia</span><span class="tag">baile</span></span>
+      </button>
+    </li>
+    <li>
+      <button class="card" style="--song: var(--osa-yellow);">
+        <span class="title">El último tren de la noche</span>
+        <span class="artist">Los Vagos</span>
+        <span class="snippet">…toda la <mark>noche</mark> en el andén, esperando que pase el último tren…</span>
+        <span class="tags"><span class="tag">rock</span><span class="tag">clásicos</span></span>
+      </button>
+    </li>
+    <li>
+      <button class="card" style="--song: var(--osa-violet-hi);">
+        <span class="title">Viento norte</span>
+        <span class="artist">Marta y los Relámpagos</span>
+        <span class="snippet">…la <mark>noche</mark> del viento norte, las luces del puerto en el espejo…</span>
+        <span class="tags"><span class="tag">rock</span></span>
+      </button>
+    </li>
+    <li>
+      <button class="card" style="--song: var(--osa-orange-hi);">
+        <span class="title">La cumbia del olvido</span>
+        <span class="artist">Grupo Kalor</span>
+        <span class="snippet">…la <mark>noche</mark> nos borra las horas y el tambor no para de sonar…</span>
+        <span class="tags"><span class="tag">cumbia</span><span class="tag">clásicos</span></span>
+      </button>
+    </li>
+  </ul>
+
+  <div class="dock">
+    <div class="search">
+      <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="5.2"/><path d="M11 11l4.2 4.2"/></svg>
+      <span class="search-text">noche</span>
+      <button class="clear" aria-label="Limpiar búsqueda">✕</button>
+    </div>
+    <button class="fab" aria-label="Nueva o importar">+</button>
+  </div>
+</main>
+</body>
+</html>

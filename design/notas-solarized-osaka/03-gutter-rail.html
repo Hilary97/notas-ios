@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Notas — dirección 03, riel con gutter</title>
+<style>
+  :root {
+    --bg: #00141A;          /* solarized-osaka base04 */
+    --row: #001E27;
+    --row-focus: #002D38;   /* base03 */
+    --line: #073541;        /* base02 */
+    --text: #ADB8B8;        /* base1 */
+    --text-mid: #9FABAD;    /* base0 */
+    --text-dim: #829394;
+    --gutter: #829394;      /* 5.9:1 sobre base04 */
+    --accent: #2AA298;      /* cyan */
+    --accent-ink: #00141A;
+    --accent-hi: #2BEEDE;   /* cyan300 */
+    --mark-bg: rgba(255, 191, 0, .18);
+    --mark: #FFBF00;        /* yellow300 */
+    --rock: #FFD54D;
+    --cumbia: #F962AB;
+    --clasicos: #9CA0ED;
+    --balada: #2BEEDE;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #001014; }
+  body {
+    font-family: var(--sans);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+  }
+  .screen {
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .status {
+    height: 44px;
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .status svg { display: block; }
+  /* Compact header */
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px 6px 14px;
+  }
+  .top h1 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -.005em;
+  }
+  .count {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: .04em;
+  }
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: var(--text-mid);
+    font-size: 20px;
+    line-height: 1;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--row-focus); color: var(--text); }
+  /* Slim search */
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    margin: 0 12px 8px;
+    padding: 0 4px 0 10px;
+    background: var(--row);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .search svg { flex: 0 0 auto; color: var(--text-dim); }
+  .search-text {
+    flex: 1 1 auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .clear {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-mid);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .clear:hover { color: var(--text); background: var(--line); }
+  /* Inline filter line */
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 14px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .05em;
+    flex: 0 0 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .filter {
+    border: 0;
+    background: transparent;
+    color: var(--text-dim);
+    font: inherit;
+    padding: 4px 0;
+    cursor: pointer;
+    border-bottom: 1px solid transparent;
+  }
+  .filter:hover { color: var(--text); }
+  .filter[aria-pressed="true"] {
+    color: var(--accent-hi);
+    border-bottom-color: var(--accent);
+  }
+  .sep { color: var(--line); padding: 0 9px; }
+  /* Rail list */
+  .rail {
+    flex: 1 1 auto;
+    min-height: 0;
+    list-style: none;
+    padding: 0 12px 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail li {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    align-items: stretch;
+  }
+  .gutter {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--gutter);
+    text-align: right;
+    padding-right: 8px;
+    padding-top: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .pane {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: var(--sans);
+    background: var(--row);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px 11px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .pane:hover { border-color: var(--text-dim); }
+  .pane[aria-current="true"] {
+    background: var(--row-focus);
+    border-color: var(--accent);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .gutter.is-current { color: var(--accent-hi); }
+  .line1 {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .title {
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -.005em;
+    color: var(--text);
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tag {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  .tag::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .t-rock { color: var(--rock); }
+  .t-cumbia { color: var(--cumbia); }
+  .t-clasicos { color: var(--clasicos); }
+  .t-balada { color: var(--balada); }
+  .artist {
+    display: block;
+    font-size: 12.5px;
+    color: var(--text-mid);
+    margin-top: 1px;
+    margin-bottom: 4px;
+  }
+  .snippet {
+    display: block;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  mark {
+    background: var(--mark-bg);
+    color: var(--mark);
+    font-weight: 600;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  .pane:focus-visible,
+  .filter:focus-visible,
+  .icon-btn:focus-visible,
+  .clear:focus-visible,
+  .search:focus-visible,
+  .fab:focus-visible {
+    outline: 2px solid var(--accent-hi);
+    outline-offset: 2px;
+  }
+  /* Statusline */
+  .statusline {
+    flex: 0 0 30px;
+    display: flex;
+    align-items: stretch;
+    background: var(--row-focus);
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .03em;
+  }
+  .mode {
+    display: flex;
+    align-items: center;
+    padding: 0 9px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+  .sl-info {
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    color: var(--text-mid);
+  }
+  .sl-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    color: var(--text-dim);
+  }
+  .fab {
+    position: absolute;
+    right: 14px;
+    bottom: 44px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .5);
+    cursor: pointer;
+  }
+  .fab:hover { background: var(--accent-hi); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="screen" aria-label="Notas, dirección 03: riel compacto con gutter y statusline, tema solarized-osaka">
+  <div class="status" aria-hidden="true">
+    <span>9:41</span>
+    <span style="display:flex; align-items:center; gap:5px;">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 3.5a9.5 9.5 0 0 1 13 0"/><path d="M3.5 6.2a6 6 0 0 1 8 0"/><circle cx="7.5" cy="9.3" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x=".8" y=".8" width="20.4" height="10.4" rx="3"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="currentColor" stroke="none"/><path d="M22.8 4.2v3.6" stroke-linecap="round"/></svg>
+    </span>
+  </div>
+
+  <header class="top">
+    <h1>Letras</h1>
+    <span class="count" aria-hidden="true">5 de 12</span>
+    <button class="icon-btn" aria-label="Más opciones">⋯</button>
+  </header>
+
+  <div class="search">
+    <svg width="15" height="15" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="7" cy="7" r="5.2"/><path d="M11 11l4.2 4.2"/></svg>
+    <span class="search-text">noche</span>
+    <button class="clear" aria-label="Limpiar búsqueda">✕</button>
+  </div>
+
+  <nav class="filters" aria-label="Filtrar por etiqueta">
+    <button class="filter" aria-pressed="true">todas</button><span class="sep">·</span>
+    <button class="filter" aria-pressed="false">rock</button><span class="sep">·</span>
+    <button class="filter" aria-pressed="false">cumbia</button><span class="sep">·</span>
+    <button class="filter" aria-pressed="false">clásicos</button><span class="sep">·</span>
+    <button class="filter" aria-pressed="false">balada</button>
+  </nav>
+
+  <ol class="rail" aria-label="Resultados para noche">
+    <li>
+      <span class="gutter is-current" aria-hidden="true">01</span>
+      <button class="pane" aria-current="true">
+        <span class="line1">
+          <span class="title">Noche de viernes</span>
+          <span class="tag t-rock">rock</span>
+        </span>
+        <span class="artist">Marta y los Relámpagos</span>
+        <span class="snippet">…la <mark>noche</mark> se queda en la ventana y el barrio no se va a dormir…</span>
+      </button>
+    </li>
+    <li>
+      <span class="gutter" aria-hidden="true">02</span>
+      <button class="pane">
+        <span class="line1">
+          <span class="title">Corazón de neón</span>
+          <span class="tag t-cumbia">cumbia</span>
+        </span>
+        <span class="artist">Los Fantasmas del Sur</span>
+        <span class="snippet">…bailando en la <mark>noche</mark> de neón, con la lluvia en el cristal…</span>
+      </button>
+    </li>
+    <li>
+      <span class="gutter" aria-hidden="true">03</span>
+      <button class="pane">
+        <span class="line1">
+          <span class="title">El último tren de la noche</span>
+          <span class="tag t-clasicos">clásicos</span>
+        </span>
+        <span class="artist">Los Vagos</span>
+        <span class="snippet">…toda la <mark>noche</mark> en el andén, esperando que pase el último tren…</span>
+      </button>
+    </li>
+    <li>
+      <span class="gutter" aria-hidden="true">04</span>
+      <button class="pane">
+        <span class="line1">
+          <span class="title">Viento norte</span>
+          <span class="tag t-rock">rock</span>
+        </span>
+        <span class="artist">Marta y los Relámpagos</span>
+        <span class="snippet">…la <mark>noche</mark> del viento norte, las luces del puerto en el espejo…</span>
+      </button>
+    </li>
+    <li>
+      <span class="gutter" aria-hidden="true">05</span>
+      <button class="pane">
+        <span class="line1">
+          <span class="title">La cumbia del olvido</span>
+          <span class="tag t-cumbia">cumbia</span>
+        </span>
+        <span class="artist">Grupo Kalor</span>
+        <span class="snippet">…la <mark>noche</mark> nos borra las horas y el tambor no para de sonar…</span>
+      </button>
+    </li>
+  </ol>
+
+  <button class="fab" aria-label="Nueva o importar">+</button>
+
+  <div class="statusline" aria-hidden="true">
+    <span class="mode">LETRAS</span>
+    <span class="sl-info">5 resultados</span>
+    <span class="sl-right">solarized-osaka</span>
+  </div>
+</main>
+</body>
+</html>

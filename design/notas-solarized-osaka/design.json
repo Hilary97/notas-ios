@@ -1,0 +1,27 @@
+{
+  "title": "Notas — cajas de letras con tema Solarized Osaka",
+  "brief": "Mejorar el diseño de las cajas de las letras y aplicar el tema Solarized Osaka a la interfaz de la lista; tres direcciones para revisar en canvas.",
+  "artboards": [
+    {
+      "file": "01-terminal-pane.html",
+      "title": "Ficha de terminal (oscuro)",
+      "tradeoff": "Mantiene la estructura de la app (buscador abajo, FAB) y la viste de ficha: borde izquierdo con un color al azar de la biblioteca solarized-osaka por canción (fijo por canción, se asigna al crearla), borde base02, etiquetas mono neutras. Máxima fidelidad al tema oscuro canónico; el contraste del card depende del borde para separarse del fondo.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "02-warm-sheet.html",
+      "title": "Hoja cálida (claro)",
+      "tradeoff": "Cambia la estructura: buscador arriba, pestañas con subrayado y sombra cálida en cada hoja. La variante clara de Solarized Osaka da aire editorial; deja menos espacio visible para tarjetas que la densa.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "03-gutter-rail.html",
+      "title": "Riel con gutter (compacto)",
+      "tradeoff": "Cambia la estructura: filas compactas con numeración tipo gutter de editor, filtros en línea y statusline. Entra más letras por pantalla y el foco se ve por la fila resaltada; el snippet queda a una línea.",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}

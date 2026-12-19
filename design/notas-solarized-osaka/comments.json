@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "k9etfthk",
+      "file": "01-terminal-pane.html",
+      "selector": "body > main > nav",
+      "excerpt": "todas rock cumbia clásicos balada",
+      "comment": "Quita los generos,",
+      "createdAt": "2026-12-19T00:22:24.972Z",
+      "status": "resolved",
+      "sentAt": "2026-12-19T00:22:24.989Z",
+      "resolvedAt": "2026-12-19T00:22:35.397Z",
+      "resolution": "Quité la fila de chips de géneros y su CSS; la lista arranca directo debajo del encabezado."
+    }
+  ]
+}

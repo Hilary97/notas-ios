@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "01-terminal-pane.html",
+  "handoffs": {
+    "01-terminal-pane.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-19T00:25:48.887Z",
+      "startedAt": "2026-12-19T00:26:04.283Z",
+      "implementedAt": "2026-12-19T00:27:43.452Z",
+      "note": "Tema Solarized Osaka oscuro/claro en Theme.swift; borde por canción con color derivado del id (NotasCore.SongColor, FNV-1a, 16 colores); etiquetas mono neutras con punto del color; caption mono; FAB y botón importar usan accentInk. 168 tests verdes + build de simulador OK."
+    }
+  }
+}
