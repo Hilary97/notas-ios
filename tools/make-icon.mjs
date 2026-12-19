@@ -1,10 +1,12 @@
 // Generates the native app icon as a real PNG without any image dependency.
-// The same artwork as the web PWA icon (scripts/make-icons.mjs in the notas web repo).
 // The mark is a lyric sheet: a lifted page with three lines of lyric, the
 // middle one lit like a highlighted match, with the beamed eighth-note pair
-// (♫) above it. Full-bleed on black so iOS (apple-touch-icon) fills the square
-// and Android (maskable) can crop to its own shape without losing the mark.
-// Run: node scripts/make-icons.mjs
+// (♫) above it, and the cyan spine the lyric cards wear in the list. Painted
+// in the app's Solarized Osaka theme. Full-bleed so iOS (apple-touch-icon)
+// fills the square and Android (maskable) can crop to its own shape without
+// losing the mark. The web PWA icon (scripts/make-icons.mjs in the notas web
+// repo) keeps its own artwork.
+// Run: node tools/make-icon.mjs
 import { deflateSync } from 'node:zlib'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -58,21 +60,23 @@ function png(size, rgb) {
 
 // ---------- ink ----------
 
-// Same palette as the app: elevated surfaces for the page, the reader's accent
-// for the note and the highlighted line.
-const PAGE_INK = [30, 36, 50]
-const LYRIC_INK = [216, 222, 237]
-const ACCENT_INK = [150, 166, 255]
+// Solarized Osaka: base02 sheet, base1 lyric lines, cyan spine, yellow300
+// highlight and cyan300 note, on a base04 background.
+const PAGE_INK = [0x07, 0x35, 0x41] // base02
+const LYRIC_INK = [0xad, 0xb8, 0xb8] // base1
+const EDGE_INK = [0x2a, 0xa2, 0x98] // cyan: the spine every lyric card wears
+const HIGHLIGHT_INK = [0xff, 0xbf, 0x00] // yellow300: the line being read
+const ACCENT_INK = [0x2b, 0xee, 0xde] // cyan300: the ♫ note
 
 const lerp = (a, b, t) => a + (b - a) * t
 const clampByte = (value) => Math.max(0, Math.min(255, Math.round(value)))
 
-/** Background: black, lifted by a soft glow behind the mark so it is not flat. */
+/** Background: base04, lifted toward base03 behind the mark so it is not flat. */
 function background(x, y, size) {
   const u = x / size
   const v = y / size
   const glow = Math.max(0, 1 - Math.hypot(u - 0.5, v - 0.5) * 1.35) ** 2
-  return [5 + glow * 12, 6 + glow * 13, 9 + glow * 19]
+  return [glow * 8, 0x14 + glow * 16, 0x1a + glow * 22]
 }
 
 /**
@@ -193,8 +197,21 @@ function noteShapes(top, height) {
 // ---------- the lyric sheet ----------
 
 const PAGE = { x0: 0.16, y0: 0.475, x1: 0.84, y1: 0.875, r: 0.075 }
-const LYRIC = { left: 0.225, height: 0.052, radius: 0.026, gap: 0.05, widths: [0.44, 0.53, 0.32] }
+const LYRIC = { left: 0.265, height: 0.052, radius: 0.026, gap: 0.05, widths: [0.44, 0.53, 0.32] }
 const HIGHLIGHTED = 1 // the middle line reads as the match being read
+
+// The cyan spine sits inside the sheet on its left edge, the way the accent
+// band hugs the lyric cards in the list.
+function spineShapes() {
+  return [{
+    type: 'round',
+    x0: PAGE.x0 + 0.028,
+    y0: PAGE.y0 + 0.045,
+    x1: PAGE.x0 + 0.028 + 0.05,
+    y1: PAGE.y1 - 0.045,
+    r: 0.025,
+  }]
+}
 
 function pageShapes() {
   return [{ type: 'round', ...PAGE }]
@@ -230,11 +247,12 @@ function drawIcon(size, contentScale) {
   const lineShapes = lyricShapes()
   const layers = [
     { ink: PAGE_INK, shapes: pageShapes() },
+    { ink: EDGE_INK, shapes: spineShapes() },
     {
       ink: LYRIC_INK,
       shapes: lineShapes.filter((_, index) => index !== HIGHLIGHTED),
     },
-    { ink: ACCENT_INK, shapes: [lineShapes[HIGHLIGHTED]] },
+    { ink: HIGHLIGHT_INK, shapes: [lineShapes[HIGHLIGHTED]] },
     { ink: ACCENT_INK, shapes: noteShapes(0.065, 0.36) },
   ]
   for (const layer of layers) {
