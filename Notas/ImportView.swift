@@ -131,7 +131,7 @@ struct ImportView: View {
                     .padding(.horizontal, 16)
                     .frame(minHeight: 44)
                     .background(palette.accent, in: RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(palette.accentInk)
             }
             .disabled(busy || selectedCount == 0)
         }

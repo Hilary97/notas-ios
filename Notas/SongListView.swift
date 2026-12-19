@@ -53,38 +53,53 @@ struct SongListView: View {
         return "\(count) letra\(count == 1 ? "" : "s")"
     }
 
+    /// Mono caption under the title, the way the terminal cards read.
+    private var metaLabel: String {
+        "\(model.results.count) de \(model.songs.count) · solarized-osaka"
+    }
+
     // MARK: Header
 
     @ViewBuilder
     private func header(_ palette: Palette) -> some View {
-        HStack(spacing: 8) {
-            Text("Letras")
-                .font(.system(size: 22, weight: .bold))
-            Spacer()
-            FontControl(
-                value: model.prefs.listFontSize,
-                minValue: minListFontSize,
-                maxValue: maxListFontSize,
-                onChange: { model.setListFontSize($0) }
-            )
-            Menu {
-                Button("Seleccionar") {
-                    model.selecting = true
-                    model.selected.removeAll()
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Text("Letras")
+                    .font(.system(size: 22, weight: .bold))
+                Spacer()
+                FontControl(
+                    value: model.prefs.listFontSize,
+                    minValue: minListFontSize,
+                    maxValue: maxListFontSize,
+                    onChange: { model.setListFontSize($0) }
+                )
+                Menu {
+                    Button("Seleccionar") {
+                        model.selecting = true
+                        model.selected.removeAll()
+                    }
+                    Button("Exportar") { export() }
+                    Button(model.prefs.theme == .light ? "Tema oscuro" : "Tema claro") {
+                        model.toggleTheme()
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 18, weight: .semibold))
+                        .frame(width: Metrics.smallTap, height: Metrics.smallTap)
                 }
-                Button("Exportar") { export() }
-                Button(model.prefs.theme == .light ? "Tema oscuro" : "Tema claro") {
-                    model.toggleTheme()
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 18, weight: .semibold))
-                    .frame(width: Metrics.smallTap, height: Metrics.smallTap)
+                .accessibilityLabel("Más")
             }
-            .accessibilityLabel("Más")
+            .padding(.horizontal, 16)
+            .padding(.vertical, 6)
+
+            Text(metaLabel)
+                .font(.system(size: 11, weight: .medium, design: .monospaced))
+                .tracking(0.6)
+                .textCase(.uppercase)
+                .foregroundStyle(palette.textFaint)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 10)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
     }
 
     @ViewBuilder
@@ -157,13 +172,21 @@ struct SongListView: View {
                         model.toggleTag(tag)
                     } label: {
                         Text(tag)
-                            .font(.system(size: 14, weight: .medium))
-                            .padding(.horizontal, 12)
-                            .frame(height: 36)
-                            .background(active ? palette.accentSoft : palette.bgElev2, in: Capsule())
-                            .overlay(Capsule().stroke(active ? palette.accent : palette.line))
+                            .font(.system(size: 11.5, weight: .medium, design: .monospaced))
+                            .tracking(0.4)
+                            .textCase(.uppercase)
+                            .padding(.horizontal, 11)
+                            .frame(height: 34)
+                            .background(
+                                active ? palette.accentSoft : palette.bgElev2,
+                                in: RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous)
+                                    .stroke(active ? palette.accent : palette.line)
+                            )
                     }
-                    .foregroundStyle(active ? palette.accent : palette.text)
+                    .foregroundStyle(active ? palette.accent : palette.textDim)
                 }
             }
             .padding(.horizontal, 16)
@@ -205,6 +228,7 @@ struct SongListView: View {
     private func row(_ hit: SearchHit, _ palette: Palette) -> some View {
         let song = hit.song
         let marked = model.selecting && model.selected.contains(song.id)
+        let edge = palette.edge(for: song.id)
         Button {
             if model.selecting {
                 if marked { model.selected.remove(song.id) } else { model.selected.insert(song.id) }
@@ -220,42 +244,66 @@ struct SongListView: View {
                         .font(.system(size: 22))
                         .foregroundStyle(marked ? palette.accent : palette.textFaint)
                 }
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(song.title)
                         .font(.system(size: model.prefs.listFontSize, weight: .semibold))
                         .foregroundStyle(palette.text)
+                        .padding(.bottom, 2)
                     if !song.artist.isEmpty {
                         Text(song.artist)
-                            .font(.system(size: 15))
+                            .font(.system(size: 14))
                             .foregroundStyle(palette.textDim)
                     }
                     if model.activeQuery {
                         Text(hit.snippet)
-                            .font(.system(size: 14))
+                            .font(.system(size: 13.5))
                             .foregroundStyle(palette.textFaint)
                             .lineLimit(2)
+                            .padding(.top, 6)
                     }
                     if !song.tags.isEmpty {
-                        Text(song.tags.joined(separator: " · "))
-                            .font(.system(size: 13))
-                            .foregroundStyle(palette.textFaint)
+                        tagRow(song.tags, edge: edge, palette: palette)
+                            .padding(.top, 9)
                     }
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(.vertical, 13)
+            .padding(.leading, 18)
+            .padding(.trailing, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Each lyric reads as its own card: wider box and a visible border
-            // keep one song from running into the next one.
+            // Each lyric reads as its own card: the edge keeps the color the
+            // song got from the palette (derived from its id, so it never
+            // changes) and the base02 border keeps one song from running
+            // into the next one.
             .background(palette.bgElev, in: RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
+            .overlay(alignment: .leading) {
+                Rectangle().fill(edge).frame(width: 3)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous)
-                    .stroke(marked ? palette.accent : palette.line, lineWidth: marked ? 1.5 : 1)
+                    .strokeBorder(marked ? palette.accent : palette.line, lineWidth: marked ? 1.5 : 1)
             )
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    /// Tags as neutral mono labels; only the dot wears the song's color.
+    private func tagRow(_ tags: [String], edge: Color, palette: Palette) -> some View {
+        HStack(spacing: 10) {
+            ForEach(tags, id: \.self) { tag in
+                HStack(spacing: 5) {
+                    Circle().fill(edge).frame(width: 5, height: 5)
+                    Text(tag)
+                        .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                        .tracking(0.5)
+                        .textCase(.uppercase)
+                        .foregroundStyle(palette.textFaint)
+                }
+            }
+        }
     }
 
     // MARK: Bottom bar and FAB
@@ -318,7 +366,7 @@ struct SongListView: View {
             } label: {
                 Image(systemName: fabOpen ? "xmark" : "plus")
                     .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(palette.accentInk)
                     .frame(width: Metrics.fab, height: Metrics.fab)
                     .background(palette.accent, in: Circle())
                     .shadow(color: .black.opacity(0.3), radius: 10, y: 4)
